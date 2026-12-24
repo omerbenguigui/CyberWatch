@@ -41,6 +41,9 @@ investigation context; they do not mean the application covers the full framewor
 | `CW-AUTH-001` | Brute-force attempt | 5 failed logins from one IP in 5 minutes | High | [`T1110` Brute Force](https://attack.mitre.org/techniques/T1110/) |
 | `CW-NET-001` | Port scan | 10 distinct destination ports from one IP in 2 minutes | Critical | [`T1046` Network Service Discovery](https://attack.mitre.org/techniques/T1046/) |
 | `CW-ENDPOINT-001` | Suspicious process | Command line matches risky script-execution indicators | Critical | [`T1059.001` PowerShell](https://attack.mitre.org/techniques/T1059/001/) |
+| `CW-WEB-SQLI` | Suspected SQL injection | Trusted firewall block with `metadata.waf` set to `sqli` | High | Upstream classification |
+| `CW-WEB-DDOS` | Suspected distributed denial of service | Trusted firewall block with `metadata.waf` set to `ddos` | High | Upstream classification |
+| `CW-WEB-XSS` | Suspected cross-site scripting | Trusted firewall block with `metadata.waf` set to `xss` | High | Upstream classification |
 
 Repeated alerts for the same rule and source are suppressed for ten minutes to reduce analyst
 fatigue.
@@ -227,7 +230,7 @@ it does not collect endpoint logs, syslog or packet captures automatically. Read
 the dashboard are public, and the local API has no account-based access control. The simulation
 endpoint is unauthenticated outside production mode, so keep the development server local.
 
-The rules demonstrate three patterns and can produce false positives. SQLite and synchronous
+The rules can produce false positives. Validate firewall classifications against the original logs. SQLite and synchronous
 detection are suited to this demo's scale; no throughput or production availability guarantees
 are claimed. Analyst notes represent the current note, not an immutable audit history.
 
@@ -236,7 +239,7 @@ are claimed. Analyst notes represent the current note, not an immutable audit hi
 - PostgreSQL and asynchronous event queues for higher throughput
 - User accounts with role-based access control
 - Sigma-compatible custom detection rules
-- Email or Slack notifications
+- Slack notifications for local API rules
 - PCAP and syslog collectors
 - Multi-user case ownership and investigation timelines
 

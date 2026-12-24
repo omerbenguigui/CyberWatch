@@ -193,3 +193,52 @@ summary:focus-visible {
     margin-top: 8px;
   }
 }
+#add-site input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--cyan);
+}
+.asset, #site-message code {
+  overflow-wrap: anywhere;
+}
+.asset .actions {
+  flex-wrap: wrap;
+}
+#more hr {
+  border: 0;
+  border-top: 1px solid #37526c;
+  margin: 24px 0;
+}
+
+.asset-options {
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.asset-options [aria-pressed="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+#asset-filter {
+  max-width: 100%;
+}
+.baseline {
+  margin-top: 14px;
+  padding: 12px;
+  border-left: 3px solid var(--cyan);
+  background: #0c1929;
+}
+.asset-history {
+  max-height: 360px;
+  overflow: auto;
+}
+.asset-day {
+  margin: 16px 0 6px;
+}
+.activity-track {
+  background: #22364b;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.activity-track > div {
+  height: 5px;
+  background: var(--cyan);
+}

@@ -14,6 +14,13 @@ events on your own machine. You can try the lab as a guest without installing an
 
 [![CyberWatch training dashboard with a completed exercise](docs/images/lab-overview.png)](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)
 
+## Live monitoring
+
+Sign in and open **Live monitoring** to [connect a website, computer or server](connector/README.md#asset-monitoring).
+The dashboard shows the source and last report for each asset. Compare daily activity
+over 7, 30 or 90 days and review guidance when activity rises above its usual range.
+The lab keeps practice data separate. Live metrics require an authorized connector feed.
+
 ## Try a case
 
 1. Choose **Advanced** and select **Run simulation → Phishing**.
@@ -50,9 +57,13 @@ The web build packages the connector directly from the Python sources in this re
 - **My data** exports results and backups. A cloud snapshot expires after 30 days.
   Anyone with the backup code can restore or delete that snapshot. Keep the code private.
 - Use synthetic notes only. Scores are calculated in the browser for self-assessment.
-- **Live monitoring** is optional. The [connector](connector/README.md) reads a local
-  FastAPI summary and sends eight aggregate counters to the hosted account every 30 seconds.
-  Raw logs and addresses stay local. Use only authorized sources and keep pairing keys private.
+- **Live monitoring** supports up to ten websites, computers and
+  servers per account. Follow the [asset connector guide](connector/README.md#asset-monitoring)
+  for permissions, log formats, optional HTTPS checks and opt-in mail. The lab shows
+  the latest report and [up to 90 days of daily history](connector/README.md#history-and-baseline)
+  with per-asset activity and latency comparisons when enough observations exist.
+  Use --hosted for the published lab or --local-lab for local accounts.
+  The general Python source remains a separate aggregate feed.
 
 ## Architecture
 
@@ -61,18 +72,19 @@ flowchart LR
     Browser --> Lab[JavaScript training lab]
     Lab --> Profiles[(D1 hosted or SQLite local)]
     Logs[Authorized JSONL or SSH logs] --> Connector[Python connector]
-    Connector -->|Local ingestion| API[FastAPI]
+    Connector -->|General service| API[FastAPI]
+    Connector -->|Isolated asset sessions| Engine
     API --> Engine[Python detection rules]
     Engine --> Events[(Local SQLite)]
     Events --> Dashboard[Local SOC dashboard]
     API -->|Summary| Connector
-    Connector -->|Optional HTTPS counters| Lab
+    Connector -->|Aggregate reports| Lab
 ```
 
 The [web source](web/worker/) includes the UI, simulation scenarios and account API.
 The [local adapter](web/scripts/local.mjs) uses Node SQLite. The hosted Worker uses a
 D1 binding named `DB`. The lab uses synthetic scenarios. The [Python engine](docs/local-api.md#detection-rules)
-applies three detection rules to incoming events.
+checks sign-ins, port activity, process indicators and classified WAF blocks.
 
 ## Development checks
 

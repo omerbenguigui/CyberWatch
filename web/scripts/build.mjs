@@ -20,7 +20,8 @@ const html = get("template.html")
   );
 const dir = mkdtempSync(join(tmpdir(), "cyberwatch-"));
 try {
-  for (const f of ["connect.py", "README.md", "requirements.txt"])
+  const files = ["assets.py", "records.py", "connect.py", "README.md", "requirements.txt"];
+  for (const f of files)
     cpSync("../connector/" + f, join(dir, f));
   cpSync("../LICENSE", join(dir, "LICENSE"));
   for (const f of [
@@ -43,10 +44,8 @@ try {
       "-q",
       "-r",
       "-",
-      "connect.py",
+      ...files,
       "app",
-      "requirements.txt",
-      "README.md",
       "LICENSE",
     ],
     { cwd: dir },
@@ -61,7 +60,7 @@ try {
       ";\n" +
       get("server.js") +
       "\n" +
-      get("accounts.js"),
+      get("trends.js") + "\n" + get("accounts.js"),
   );
 } finally {
   rmSync(dir, { recursive: true, force: true });

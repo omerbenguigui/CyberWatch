@@ -51,7 +51,7 @@ const run = new Function(
   "fetch",
   "localStorage",
   script.replace(/launch\(\);?\s*$/, "") +
-    ";return {start,generate,api,restore,save,openAlert,progress,runs,score,rows:()=>incidents}",
+    ";return {assetCard,start,generate,api,restore,save,openAlert,progress,runs,score,rows:()=>incidents}",
 );
 const init = () =>
   run(doc, request, {
@@ -160,6 +160,147 @@ assert.equal(
   (await (await action("monitor", {}, second.session)).json()).report,
   null,
 );
+const monitor = async token => (await (await action("monitor", {}, token)).json()).assets;
+assert.deepEqual(await monitor(first.session), []);
+const web = "https://one.example", other = "https://two.example";
+const pair = (asset, token = first.session, authorized = true) =>
+  action("asset", {asset, authorized}, token);
+assert.equal((await pair(web, "")).status, 401);
+assert.equal((await pair(web, first.session, false)).status, 403);
+for (const bad of ["http://example.org", "https://a:b@foo.example", "https://127.0.0.1",
+  "https://foo.example/path", "computer:<script>", "server:bad name"])
+  assert.equal((await pair(bad)).status, 400);
+const keys = {};
+for (const name of [web, other, "computer:pc", "server:pc"]) {
+  const r = await (await pair(name)).json();
+  assert.equal(r.asset, name);
+  assert.ok(r.code);
+  keys[name] = r.code;
+}
+assert.equal((await pair(web+"/")).status, 409);
+assert.equal((await pair(web, second.session)).status, 200);
+assert.equal((await monitor(first.session)).length, 4);
+const site = async name => (await monitor(first.session)).find(a => a.asset === name);
+assert.match(session.assetCard(await site(web), Date.now()), /Waiting for first/);
+const now = Date.now();
+const baseline = {asset:web, started:now, last_event:null, skipped:0, health:null,
+  email:false, source:"jsonl", total_events:0, unique_sources:0, open_alerts:0, login_failed:0};
+const beat = {...baseline, login_success:0, firewall_block:0, sqli:0, xss:0};
+const post = async (payload, key = keys[web]) => (await action("ingest", payload, key)).status;
+assert.equal(await post(beat), 204);
+assert.match(session.assetCard(await site(web), now), /No matching security events/);
+assert.equal(await post({...beat,asset:other}),401);
+assert.equal(await post(beat, first.session),401);
+assert.equal((await action("monitor", {}, keys[web])).status,401);
+for (const bad of [{message:"private"}, {login_failed:-1}, {source:"ssh"}, {sqli:1},
+    {total_events:1}, {health:{status:"response",http:200,ms:-1,expires:now}}])
+  assert.equal(await post({...beat,...bad}),400);
+const payload = {...beat, total_events:2, unique_sources:1, last_event:now,
+  firewall_block:2, sqli:1, xss:1, open_alerts:2,
+  health:{status:"response",http:200,ms:80,expires:now+86400000}};
+assert.equal(await post(payload),204);
+assert.deepEqual((await site(web)).report,payload);
+assert.match(session.assetCard(await site(web), now), /80 ms/);
+assert.match(session.assetCard(await site(web), now+100000), /Stale/);
+assert.equal((await site(other)).report,null);
+assert.equal(await post({...payload,ddos:1}),400);
+assert.equal(await post({...payload,ddos:1,xss:0}),204);
+assert.match(session.assetCard(await site(web), now), /DDoS verdict/);
+assert.equal((await monitor(second.session))[0].report,null);
+assert.equal((await action("unpair",{asset:other},second.session)).status,404);
+assert.equal(await post({...baseline, asset:"server:pc",source:"ssh"},keys["server:pc"]),204);
+assert.equal(await post({...baseline, asset:"computer:pc",process_start:1,network_connection:0,
+    login_success:0,firewall_block:0,total_events:1,unique_sources:1,last_event:now}, keys["computer:pc"]),204);
+const rotated = await (await action("rotate",{asset:web,authorized:true},first.session)).json();
+assert.equal(await post(payload),401);
+assert.equal((await site(web)).report,null);
+assert.equal(await post(payload,rotated.code),204);
+assert.equal((await action("unpair",{asset:web},first.session)).status,200);
+assert.equal(await post(payload,rotated.code),401);
+assert.equal((await monitor(first.session)).length,3);
+// Exercise the real account API and SQLite storage with an isolated clock and feed.
+const realNow = Date.now;
+const today = Math.floor(realNow() / 86400000) * 86400000;
+let clock = today;
+Date.now = () => clock;
+try {
+  const name = "https://metrics.example";
+  const token = (await (await pair(name)).json()).code;
+  const history = () => site(name);
+  const sample = async (started, n, ms = 100, skipped = 0) => {
+    const body = {...beat, asset:name, started, total_events:n, login_failed:n,
+      unique_sources:n ? 1 : 0, last_event:n ? clock : null, skipped,
+      health: {status:"response",http:200,ms,expires:today+365*86400000}};
+    assert.equal(await post(body,token),204);
+  };
+  assert.match(session.assetCard(await history(), clock), /No monitoring history/);
+  for (let day = -7; day <= 0; day++) {
+    clock = today + day * 86400000 + 60000;
+    const started = clock;
+    for (let i=0; i<=(day ? 60 : 15); i++) {
+      await sample(started, day ? Math.floor(i/10) : i, day ? 100 : 900);
+      clock += 60000;
+    }
+    const view = await history();
+    assert.equal(view.days[0].counts.login_failed, day ? 6 : 15);
+    assert.equal(view.days[0].coverage, (day ? 60 : 15)*60000);
+    if (day) {
+      assert.match(session.assetCard(view,clock), /insufficient data/);
+      assert.ok(!view.metrics.some(m => m.elevated));
+    }
+  }
+  const view = await history();
+  assert.equal(view.days.length,8);
+  const failed = view.metrics.find(m => m.key === "login_failed");
+  assert.equal(failed.typical,6);
+  assert.equal(failed.value,60);
+  assert.equal(failed.samples,7);
+  assert.ok(failed.elevated);
+  assert.ok(view.metrics.find(m => m.key === "latency").elevated);
+  assert.ok(!view.metrics.find(m => m.key === "firewall_block").elevated);
+  assert.match(session.assetCard(view,clock), /Above usual activity/);
+  assert.match(session.assetCard(view,clock), /Review authentication failures/);
+  assert.equal(session.assetCard(view,clock,7).match(/class="asset-day"/g).length,7);
+  assert.equal((await monitor(second.session)).some(a => a.asset === name), false);
+  clock += 100000;
+  assert.deepEqual((await history()).metrics,[]);
+  await sample(view.report.started,100);
+  clock += 30000;
+  const restart = clock;
+  await sample(restart,5);
+  clock += 30000;
+  await sample(restart,5);
+  clock += 30000;
+  await sample(restart,3);
+  clock += 30000;
+  await sample(restart,50,100,1);
+  assert.equal((await history()).days[0].counts.total_events,15);
+  assert.equal((await history()).days[0].coverage,930000);
+  assert.equal(await post({...baseline,asset:name,started:clock,source:"ssh"},token),400);
+  const replacement = await (await action("rotate",{asset:name,authorized:true},first.session)).json();
+  assert.equal((await history()).days.length,8);
+  assert.equal((await history()).report,null);
+  assert.equal(await post({...beat,asset:name,started:clock},replacement.code),204);
+  assert.equal((await history()).days.length,8);
+  assert.equal((await action("unpair",{asset:name},first.session)).status,200);
+  assert.equal((await pair(name)).status,200);
+  assert.deepEqual((await history()).days,[]);
+  await action("unpair",{asset:name},first.session);
+  clock = today - 90*86400000;
+  const oldKey = (await (await pair(name)).json()).code;
+  assert.equal(await post({...beat,asset:name,started:clock},oldKey),204);
+  clock = today;
+  assert.deepEqual((await history()).days,[]);
+  assert.equal(await post({...beat,asset:name,started:clock},oldKey),204);
+  assert.equal((await history()).days.length,1);
+  await action("unpair",{asset:name},first.session);
+} finally {
+  Date.now = realNow;
+}
+console.log("Passed: history retention, gaps, resets, account boundaries, daily rates, latency and guidance");
+for (let i=0;i<7;i++) assert.equal((await pair("computer:pc"+i)).status,200);
+assert.equal((await pair("server:overflow")).status,409);
+console.log("Passed: asset isolation, source status, counters, HTTPS, authorization, rotation and removal");
 await action("revoke", {}, login.session);
 assert.equal((await action("ingest", report, agent.code)).status, 401);
 await action("logout", {}, login.session);

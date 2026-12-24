@@ -7,6 +7,12 @@ from datetime import timedelta
 from app.database import Database
 from app.models import Alert, AlertCreate, EventType, LogEvent, Severity
 
+WAF_CATEGORIES = {
+    "sqli": "SQL injection",
+    "xss": "cross-site scripting",
+    "ddos": "distributed denial of service",
+}
+
 
 class DetectionEngine:
     """Evaluate events against explainable security rules."""
@@ -41,6 +47,26 @@ class DetectionEngine:
         suspicious_process = self._detect_suspicious_process(event)
         if suspicious_process:
             candidates.append(suspicious_process)
+
+        # Trust classifications only from the configured firewall feed.
+        category = event.metadata.get("waf")
+        if (
+            event.event_type == EventType.FIREWALL_BLOCK
+            and isinstance(category, str)
+            and category in WAF_CATEGORIES
+        ):
+            label = WAF_CATEGORIES[category]
+            candidates.append(
+                AlertCreate(
+                    created_at=event.timestamp,
+                    rule_id="CW-WEB-" + category.upper(),
+                    title=f"Firewall blocked suspected {label}",
+                    description="Classified by the upstream WAF. Confirm in its audit log.",
+                    severity=Severity.HIGH,
+                    source_ip=event.source_ip,
+                    evidence={"waf": category},
+                )
+            )
 
         alerts: list[Alert] = []
         for candidate in candidates:

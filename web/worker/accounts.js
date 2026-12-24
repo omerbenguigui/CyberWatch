@@ -46,6 +46,48 @@ async function readBody(req, limit) {
   }
   return JSON.parse(text + decoder.decode());
 }
+// An asset is a source label. Never fetch or resolve a user-supplied URL.
+function assetLabel(value) {
+  if (typeof value === "string" && /^(computer|server):[a-z0-9][a-z0-9_-]{0,47}$/i.test(value))
+    return value.toLowerCase();
+  if (typeof value !== "string" || value.length > 261 ||
+      !/^https:\/\/[a-z0-9.-]+\/?$/i.test(value)) return null;
+  const host = value.toLowerCase().slice(8).replace(/\/$/, "");
+  if (host.length > 253 || !/\.[a-z]{2,63}$/.test(host) ||
+      !host.split(".").every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part)))
+    return null;
+  return "https://" + host;
+}
+function validAssetReport(body, now) {
+  const site = body.asset.startsWith("https://");
+  const ssh = body.source === "ssh";
+  if (ssh ? !body.asset.startsWith("server:") : body.source !== "jsonl") return false;
+  const kinds = ssh ? ["login_failed"] : ["login_failed", "login_success", "firewall_block"];
+  if (!site && !ssh) kinds.push("network_connection", "process_start");
+  const fields = ["total_events", "unique_sources", "open_alerts", "skipped", ...kinds];
+  if (site) fields.push("sqli", "xss");
+  if (site && "ddos" in body) fields.push("ddos");
+  const {total_events: total, last_event, started, health} = body;
+  if (Object.keys(body).length !== fields.length + 6 || typeof body.email !== "boolean" ||
+      !fields.every(k => Number.isSafeInteger(body[k]) && body[k] >= 0)) return false;
+  if (health !== null) {
+    if (!site || !health || typeof health !== "object") return false;
+    if (health.status === "response") {
+      if (Object.keys(health).length !== 4 || !Number.isInteger(health.http) ||
+          health.http < 100 || health.http > 599 || !Number.isSafeInteger(health.ms) ||
+          health.ms < 0 || !Number.isSafeInteger(health.expires) ||
+          health.expires <= 0 || health.expires > 8640000000000000) return false;
+    } else if (Object.keys(health).length !== 1 ||
+         !["blocked","certificate_error","unreachable"].includes(health.status)) return false;
+  }
+  return Number.isSafeInteger(started) && started > 0 && started <= now + 30000 &&
+    total === kinds.reduce((sum,k) => sum + body[k], 0) &&
+    (!site || body.sqli + body.xss + (body.ddos ?? 0) <= body.firewall_block) &&
+    body.unique_sources <= total && body.open_alerts <= total &&
+    (total === 0 ? last_event === null :
+      body.unique_sources > 0 && Number.isSafeInteger(last_event) &&
+      last_event >= started - 300000 && last_event <= now + 30000);
+}
 async function accounts(req, db, path) {
   const now = Date.now(),
     fail = (error, status = 400) => json({ error }, status);
@@ -139,6 +181,34 @@ async function accounts(req, db, path) {
   const token = req.headers.get("X-CW-Token") || "";
   if (!/^[a-f0-9]{64}$/.test(token)) return empty(401);
   const id = await digest(token);
+  if (["monitor", "asset", "unpair", "rotate"].includes(path) ||
+      (path === "ingest" && "asset" in body)) {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS assets(
+      owner TEXT NOT NULL, origin TEXT NOT NULL, agent TEXT UNIQUE NOT NULL,
+      report TEXT, seen INTEGER, PRIMARY KEY(owner, origin))`).run();
+  }
+  if (path === "ingest" && "asset" in body) {
+    const origin = assetLabel(body.asset);
+    if (!origin || origin !== body.asset || !validAssetReport(body, now))
+      return fail("Invalid asset report");
+    // Compare-and-swap protects concurrent uploads and key revocation.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const old = await stmt("SELECT report,seen FROM assets WHERE agent=? AND origin=?",
+        id, origin).first();
+      if (!old) return empty(401);
+      const saved = JSON.parse(old.report || "null");
+      const previous = saved?.latest ?? saved;
+      if (old.seen && (now < old.seen || previous.started > body.started))
+        return fail("Outdated report", 409);
+      const next = recordAsset(saved, old.seen, body, now);
+      const result = await stmt(
+        "UPDATE assets SET report=?,seen=? WHERE agent=? AND origin=? AND report IS ?",
+        JSON.stringify(next), now, id, origin, old.report ?? null,
+      ).run();
+      if (result.meta.changes) return empty(204);
+    }
+    return fail("Concurrent update. Retry later.", 503);
+  }
   if (path === "ingest") {
     const report = {};
     for (const k of [
@@ -212,12 +282,35 @@ async function accounts(req, db, path) {
     ).run();
     return json({ code });
   }
+  if (["asset", "unpair", "rotate"].includes(path)) {
+    const origin = assetLabel(body.asset);
+    if (!origin) return fail("Use an HTTPS domain or a valid machine alias.");
+    if (path === "unpair") {
+      const result = await stmt("DELETE FROM assets WHERE owner=? AND origin=?", name, origin).run();
+      return result.meta.changes ? json({ removed: true }) : fail("Unknown asset", 404);
+    }
+    if (body.authorized !== true) return fail("Confirm authorization to monitor this asset.", 403);
+    const code = random(), key = await digest(code);
+    const result = path === "asset"
+      ? await stmt(`INSERT OR IGNORE INTO assets(owner,origin,agent)
+          SELECT ?,?,? WHERE (SELECT count(*) FROM assets WHERE owner=?) < 10`,
+          name, origin, key, name).run()
+      : await stmt("UPDATE assets SET agent=?,seen=NULL,report=json_object('latest',NULL,'days',coalesce(json_extract(report,'$.days'),json('[]'))) WHERE owner=? AND origin=?",
+          key, name, origin).run();
+    if (!result.meta.changes) return fail("Already registered, limit reached or asset missing.", 409);
+    return json({ asset: origin, code });
+  }
   if (path === "monitor") {
+    const assets = await stmt(`SELECT json_group_array(json_object(
+        'asset', origin, 'seen', seen, 'report', json(report))) AS items
+        FROM assets WHERE owner=?`, name).first();
     const row = await stmt(
       "SELECT agent,report,seen FROM profiles WHERE name=?",
       name,
     ).first();
     return json({
+      assets: JSON.parse(assets.items).map(asset => assetView(asset, now)),
+      now,
       paired: !!row.agent,
       seen: row.seen,
       report: JSON.parse(row.report || "null"),
