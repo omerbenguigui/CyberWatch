@@ -1,0 +1,68 @@
+import {
+  readFileSync as read,
+  writeFileSync,
+  mkdirSync,
+  mkdtempSync,
+  cpSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+const get = (f) => read("worker/" + f, "utf8");
+const html = get("template.html")
+  .replace("/* EXTRA */", () => get("extra.css"))
+  .replace("/* CODE */", () =>
+    get("client.js").replace(
+      "/* LAB */",
+      () => get("lab.js") + "\n" + get("profile.js"),
+    ),
+  );
+const dir = mkdtempSync(join(tmpdir(), "cyberwatch-"));
+try {
+  for (const f of ["connect.py", "README.md", "requirements.txt"])
+    cpSync("../connector/" + f, join(dir, f));
+  cpSync("../LICENSE", join(dir, "LICENSE"));
+  for (const f of [
+    "__init__.py",
+    "config.py",
+    "database.py",
+    "detection.py",
+    "main.py",
+    "models.py",
+    "simulation.py",
+    "static/favicon.svg",
+    "static/index.html",
+    "static/styles.css",
+    "static/app.js",
+  ])
+    cpSync("../app/" + f, join(dir, "app", f));
+  const zip = execFileSync(
+    "zip",
+    [
+      "-q",
+      "-r",
+      "-",
+      "connect.py",
+      "app",
+      "requirements.txt",
+      "README.md",
+      "LICENSE",
+    ],
+    { cwd: dir },
+  ).toString("base64");
+  mkdirSync("dist/server", { recursive: true });
+  writeFileSync(
+    "dist/server/index.js",
+    'const connector="' +
+      zip +
+      '";\nconst page=' +
+      JSON.stringify(html) +
+      ";\n" +
+      get("server.js") +
+      "\n" +
+      get("accounts.js"),
+  );
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}

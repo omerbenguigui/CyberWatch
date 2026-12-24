@@ -12,7 +12,9 @@ RUN addgroup --system cyberwatch && adduser --system --ingroup cyberwatch cyberw
 COPY pyproject.toml README.md ./
 COPY app ./app
 COPY scripts ./scripts
-RUN pip install --no-cache-dir .
+RUN --mount=type=secret,id=build_ca \
+    if [ -f /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi && \
+    pip install --no-cache-dir .
 
 RUN mkdir -p /app/data && chown -R cyberwatch:cyberwatch /app
 USER cyberwatch

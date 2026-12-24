@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="CyberWatch Mini-SIEM",
         description="Security event ingestion, rule-based detection, and alert triage.",
-        version="1.0.0",
+        version="3.0.0",
         lifespan=lifespan,
     )
     app.state.database = database
@@ -80,7 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/health", tags=["system"])
     def health() -> dict[str, str]:
-        return {"status": "healthy", "service": "cyberwatch", "version": "1.0.0"}
+        return {"status": "healthy", "service": "cyberwatch", "version": "3.0.0"}
 
     @app.post(
         "/api/events",

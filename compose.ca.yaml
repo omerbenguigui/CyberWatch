@@ -1,0 +1,10 @@
+services:
+  cyberwatch:
+    build:
+      context: .
+      secrets:
+        - build_ca
+
+secrets:
+  build_ca:
+    file: ${SSL_CERT_FILE:?Set SSL_CERT_FILE to a trusted PEM CA bundle}

@@ -1,0 +1,14 @@
+{
+  "name": "cyberwatch-lab",
+  "type": "module",
+  "version": "3.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/local.mjs",
+    "test": "npm run build && node scripts/test.mjs"
+  }
+}
