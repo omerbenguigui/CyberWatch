@@ -242,3 +242,6 @@ summary:focus-visible {
   height: 5px;
   background: var(--cyan);
 }
+#log-backup .actions { flex-wrap: wrap; }
+#feed-mode { max-width: 100%; }
+#more code { display:block; background:#07111e; color:#9bf5f6; padding:10px; border-radius:8px; overflow-wrap:anywhere; }

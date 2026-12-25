@@ -86,6 +86,8 @@ class AssetSource:
         self.check = check
         self.mail = mail
         self.pending = set()
+        self.guard = None
+        self.inspector = None
         self.last_sent = None
         self.problem = None
         self.db = Database(Path(directory) / "events.db")
@@ -137,8 +139,18 @@ class AssetSource:
         )
 
     def accept(self, line):
-        payload = self.parse(line)
+        if self.inspector:
+            signals = self.inspector.accept(line)
+            if self.mail:
+                self.pending.update(signals)
+            return
+        self.ingest(self.parse(line))
+
+    def ingest(self, payload):
         alerts = self.detector.evaluate(self.db.insert_event(payload))
+        if self.guard:
+            for alert in alerts:
+                self.guard.consider(alert)
         if self.mail:
             self.pending.update(alert.title for alert in alerts)
         if "waf" in payload.metadata:

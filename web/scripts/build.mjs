@@ -20,7 +20,7 @@ const html = get("template.html")
   );
 const dir = mkdtempSync(join(tmpdir(), "cyberwatch-"));
 try {
-  const files = ["assets.py", "records.py", "connect.py", "README.md", "requirements.txt"];
+  const files = ["windows_source.py", "http_logs.py", "assets.py", "records.py", "connect.py", "README.md", "requirements.txt"];
   for (const f of files)
     cpSync("../connector/" + f, join(dir, f));
   cpSync("../LICENSE", join(dir, "LICENSE"));

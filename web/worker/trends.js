@@ -30,9 +30,9 @@ function compareDays(days, current) {
     if (latency && !current.responses) continue;
     const rate = d => latency ? d.elapsed / d.responses : d.counts[key] * HOUR_MS / d.coverage;
     const prior = past.filter(d => latency ? d.responses >= 20 :
-      d.coverage >= HOUR_MS && d.counts.total_events > 0);
+      d.coverage >= HOUR_MS && (d.counts.requests ?? d.counts.total_events) > 0);
     const ready = latency ? current.responses >= 10 :
-      current.coverage >= HOUR_MS / 4 && current.counts.total_events > 0;
+      current.coverage >= HOUR_MS / 4 && (current.counts.requests ?? current.counts.total_events) > 0;
     const entry = { key, samples: prior.length, ready };
     if (ready && prior.length >= 7) {
       const values = prior.map(rate);
@@ -52,6 +52,7 @@ function recordAsset(saved, seen, report, now) {
   const { latest, days } = unpackAsset(saved, now);
   const day = dayOf(now);
   const keys = eventKeys.filter(key => key in report);
+  if (report.traffic) keys.push("requests","sql_signals","script_signals","bursts");
   let row = days.find(d => d.day === day && sameFeed(d, report));
   if (!row) {
     row = { day, source: report.source, coverage: 0, reports: 0, breaks: 0,
@@ -62,12 +63,13 @@ function recordAsset(saved, seen, report, now) {
   row.reports++;
   const gap = now - seen;
   const continuous = latest && seen && sameFeed(latest, report) &&
+    report.windows?.audit !== "unavailable" && latest.windows?.audit !== "unavailable" &&
     latest.started === report.started && gap > 0 && gap < 90000 &&
     dayOf(seen) === day && latest.skipped === report.skipped &&
-    keys.every(k => report[k] >= latest[k]);
+    keys.every(k => (report[k] ?? report.traffic[k]) >= (latest[k] ?? latest.traffic[k]));
   if (continuous) {
     row.coverage += gap;
-    for (const key of keys) row.counts[key] += report[key] - latest[key];
+    for (const key of keys) row.counts[key] += (report[key] ?? report.traffic[key]) - (latest[key] ?? latest.traffic[key]);
   } else row.breaks++;
   const health = report.health;
   if (health?.status === "response") {

@@ -21,6 +21,15 @@ The dashboard shows the source and last report for each asset. Compare daily act
 over 7, 30 or 90 days and review guidance when activity rises above its usual range.
 The lab keeps practice data separate. Live metrics require an authorized connector feed.
 
+### Windows Security and Microsoft Defender
+
+Follow the [Windows setup guide](connector/README.md#connect-a-windows-pc) to check
+permissions locally before pairing. The [downloadable connector](https://cyberwatch-omer.impressiveoak17.chatgpt.site/connector.zip)
+reads new Windows Security events and reports Defender status. Optional
+[scan requests](connector/README.md#optional-family-scan-requests) require local
+approval for each quick or full scan and expire after five minutes. Review findings
+in Windows Security. Windows integration still needs verification on a real PC.
+
 ## Try a case
 
 1. Choose **Advanced** and select **Run simulation → Phishing**.

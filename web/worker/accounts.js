@@ -61,14 +61,33 @@ function assetLabel(value) {
 function validAssetReport(body, now) {
   const site = body.asset.startsWith("https://");
   const ssh = body.source === "ssh";
-  if (ssh ? !body.asset.startsWith("server:") : body.source !== "jsonl") return false;
+  const win = body.source === "windows", log = body.source === "access";
+  if (!["jsonl","ssh","windows","access","https"].includes(body.source) ||
+      (ssh && !body.asset.startsWith("server:")) || (win && site) ||
+      ((log || body.source === "https") && (!site || body.total_events !== 0)) ||
+      (body.source === "https" && !body.health)) return false;
+  if (win) {
+    const w = body.windows;
+    if (!w || Object.keys(w).length !== 4 + Number(w.requests === true) ||
+        !["reading","partial","unavailable"].includes(w.audit) ||
+        !["active","inactive","unknown"].includes(w.protection) ||
+        !(w.threats === null || (Number.isSafeInteger(w.threats) && w.threats >= 0)) ||
+        !(w.scan === null || (Number.isSafeInteger(w.scan) && w.scan > 0 && w.scan <= now+30000)))
+      return false;
+  }
+  if (log) {
+    const t = body.traffic;
+    if (!t || Object.keys(t).length !== 4 ||
+        !["requests","sql_signals","script_signals","bursts"].every(k =>
+          Number.isSafeInteger(t[k]) && t[k] >= 0 && t[k] <= t.requests)) return false;
+  }
   const kinds = ssh ? ["login_failed"] : ["login_failed", "login_success", "firewall_block"];
   if (!site && !ssh) kinds.push("network_connection", "process_start");
   const fields = ["total_events", "unique_sources", "open_alerts", "skipped", ...kinds];
   if (site) fields.push("sqli", "xss");
   if (site && "ddos" in body) fields.push("ddos");
   const {total_events: total, last_event, started, health} = body;
-  if (Object.keys(body).length !== fields.length + 6 || typeof body.email !== "boolean" ||
+  if (Object.keys(body).length !== fields.length + 6 + Number(win || log) || typeof body.email !== "boolean" ||
       !fields.every(k => Number.isSafeInteger(body[k]) && body[k] >= 0)) return false;
   if (health !== null) {
     if (!site || !health || typeof health !== "object") return false;
@@ -88,6 +107,52 @@ function validAssetReport(body, now) {
       body.unique_sources > 0 && Number.isSafeInteger(last_event) &&
       last_event >= started - 300000 && last_event <= now + 30000);
 }
+// One bounded request per paired computer. All state changes compete with ingest
+// using the same compare-and-swap so cancellation and approval cannot both win.
+function scanState(job, now) {
+  if (!job) return null;
+  if (job.state === "pending" && now >= job.expires) return {...job,state:"expired"};
+  if (job.state === "approved" && now >= job.updated + 86400000)
+    return {...job,state:"unconfirmed"};
+  return job;
+}
+async function scanAction(stmt, now, body, owner, agent) {
+  const asset = assetLabel(body.asset);
+  const fail = (error, status=409) => json({error},status);
+  if (!asset?.startsWith("computer:") || !["quick","full"].includes(body.kind))
+    return fail("Choose a Windows PC and quick or full scan.",400);
+  const row = owner
+    ? await stmt("SELECT owner,agent,report,seen FROM assets WHERE owner=? AND origin=?",owner,asset).first()
+    : await stmt("SELECT owner,agent,report,seen FROM assets WHERE agent=? AND origin=?",agent,asset).first();
+  if (!row) return fail("Computer unavailable.",404);
+  const saved = JSON.parse(row.report || "null");
+  const latest = saved?.latest;
+  const available = latest?.source === "windows" && latest.windows.requests === true &&
+    latest.windows.protection !== "unknown" && now - row.seen < 90000;
+  let job = scanState(saved?.scanRequest,now);
+  if (owner && body.action === "request") {
+    if (!available) return fail("Enable scan requests on the connected Windows PC.");
+    if (job && (["pending","approved"].includes(job.state) || now - job.created < 60000))
+      return fail("A scan is active or another request was made within one minute.");
+    job = {id:random(), kind:body.kind, state:"pending", created:now, updated:now,
+      expires:now+300000, requester:owner, started:latest.started};
+  } else {
+    if (!job || job.id !== body.id || job.kind !== body.kind) return fail("Request changed.");
+    const allowed = owner ? ["cancelled"] : ["approved","declined"];
+    const finish = !owner && job.state === "approved" &&
+      ["completed","unconfirmed","failed"].includes(body.action);
+    if (!finish && !(job.state === "pending" && allowed.includes(body.action)))
+      return fail("Request is no longer available.");
+    if (body.action === "approved" && (!available || latest.started !== job.started))
+      return fail("Connection changed. Request a new scan.");
+    job = {...job,state:body.action,updated:now};
+  }
+  saved.scanRequest = job;
+  const result = await stmt("UPDATE assets SET report=? WHERE agent=? AND origin=? AND report=?",
+    JSON.stringify(saved),row.agent,asset,row.report).run();
+  return result.meta.changes ? json(job) : fail("Report changed. Please retry.");
+}
+
 async function accounts(req, db, path) {
   const now = Date.now(),
     fail = (error, status = 400) => json({ error }, status);
@@ -112,7 +177,7 @@ async function accounts(req, db, path) {
     .run();
   let body;
   try {
-    body = await readBody(req, path === "save" ? 900000 : 2048);
+    body = await readBody(req, ["save","archive"].includes(path) ? 900000 : 2048);
     if (!body || typeof body !== "object") throw Error();
   } catch {
     return fail("Invalid or oversized request");
@@ -181,12 +246,13 @@ async function accounts(req, db, path) {
   const token = req.headers.get("X-CW-Token") || "";
   if (!/^[a-f0-9]{64}$/.test(token)) return empty(401);
   const id = await digest(token);
-  if (["monitor", "asset", "unpair", "rotate"].includes(path) ||
+  if (["scan-request","scan-response","monitor", "asset", "unpair", "rotate"].includes(path) ||
       (path === "ingest" && "asset" in body)) {
     await db.prepare(`CREATE TABLE IF NOT EXISTS assets(
       owner TEXT NOT NULL, origin TEXT NOT NULL, agent TEXT UNIQUE NOT NULL,
       report TEXT, seen INTEGER, PRIMARY KEY(owner, origin))`).run();
   }
+  if (path === "scan-response") return scanAction(stmt,now,body,null,id);
   if (path === "ingest" && "asset" in body) {
     const origin = assetLabel(body.asset);
     if (!origin || origin !== body.asset || !validAssetReport(body, now))
@@ -201,11 +267,20 @@ async function accounts(req, db, path) {
       if (old.seen && (now < old.seen || previous.started > body.started))
         return fail("Outdated report", 409);
       const next = recordAsset(saved, old.seen, body, now);
+      const job = scanState(saved?.scanRequest, now);
+      if (job) {
+        if (job.state === "pending" && (!body.windows?.requests || job.started !== body.started))
+          Object.assign(job,{state:"cancelled",updated:now});
+        next.scanRequest = job;
+      }
       const result = await stmt(
         "UPDATE assets SET report=?,seen=? WHERE agent=? AND origin=? AND report IS ?",
         JSON.stringify(next), now, id, origin, old.report ?? null,
       ).run();
-      if (result.meta.changes) return empty(204);
+      if (result.meta.changes) {
+        if (job?.state === "pending" && body.windows?.requests) return json({scan:job});
+        return empty(204);
+      }
     }
     return fail("Concurrent update. Retry later.", 503);
   }
@@ -240,6 +315,23 @@ async function accounts(req, db, path) {
   ).first();
   if (!user) return fail("Sign in again to continue.", 401);
   const name = user.name;
+  if (path === "scan-request") return scanAction(stmt,now,body,name,null);
+  if (["archive", "download-archive", "erase-archive"].includes(path)) {
+    await db.prepare("CREATE TABLE IF NOT EXISTS log_archive(owner TEXT PRIMARY KEY,blob TEXT,created INTEGER)").run();
+    if (path === "archive") {
+      if (typeof body.blob !== "string" || body.blob.length > 710000 ||
+          body.blob.length < 60 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.blob))
+        return fail("Invalid encrypted file");
+      await stmt("INSERT OR REPLACE INTO log_archive VALUES(?,?,?)",name,body.blob,now).run();
+      return json({created:now});
+    }
+    if (path === "erase-archive") {
+      await stmt("DELETE FROM log_archive WHERE owner=?",name).run();
+      return json({removed:true});
+    }
+    const file = await stmt("SELECT blob,created FROM log_archive WHERE owner=?",name).first();
+    return file ? json(file) : fail("No saved archive.",404);
+  }
   if (path === "logout") {
     await stmt("DELETE FROM sessions WHERE id=?", id).run();
     return json({ ok: true });
@@ -309,7 +401,8 @@ async function accounts(req, db, path) {
       name,
     ).first();
     return json({
-      assets: JSON.parse(assets.items).map(asset => assetView(asset, now)),
+      assets: JSON.parse(assets.items).map(asset => ({...assetView(asset, now),
+        scanRequest:scanState(asset.report?.scanRequest,now)})),
       now,
       paired: !!row.agent,
       seen: row.seen,

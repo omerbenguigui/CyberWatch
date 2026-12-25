@@ -51,7 +51,7 @@ const run = new Function(
   "fetch",
   "localStorage",
   script.replace(/launch\(\);?\s*$/, "") +
-    ";return {assetCard,start,generate,api,restore,save,openAlert,progress,runs,score,rows:()=>incidents}",
+    ";return {sealLog,openLog,assetCard,start,generate,api,restore,save,openAlert,progress,runs,score,rows:()=>incidents}",
 );
 const init = () =>
   run(doc, request, {
@@ -211,6 +211,83 @@ assert.equal((await action("unpair",{asset:other},second.session)).status,404);
 assert.equal(await post({...baseline, asset:"server:pc",source:"ssh"},keys["server:pc"]),204);
 assert.equal(await post({...baseline, asset:"computer:pc",process_start:1,network_connection:0,
     login_success:0,firewall_block:0,total_events:1,unique_sources:1,last_event:now}, keys["computer:pc"]),204);
+const winReport = {...baseline, asset:"computer:pc", source:"windows",process_start:0,
+  network_connection:0,login_success:0,firewall_block:0,
+  windows:{audit:"unavailable",protection:"active",scan:null,threats:0}};
+assert.equal(await post(winReport,keys["computer:pc"]),204);
+assert.equal(await post({...winReport,windows:{...winReport.windows,cmd:"private"}},keys["computer:pc"]),400);
+assert.match(session.assetCard(await site("computer:pc"),now),/Coverage is incomplete/);
+const pc = winReport.asset, pcKey = keys[pc];
+const enabled = {...winReport,windows:{...winReport.windows,requests:true}};
+const askScan = (kind="quick",token=first.session) =>
+  action("scan-request",{asset:pc,kind,action:"request"},token);
+assert.equal((await askScan()).status,409);
+assert.equal(await post(enabled,pcKey),204);
+assert.equal((await askScan("remediate")).status,400);
+assert.equal((await askScan("quick",second.session)).status,404);
+assert.equal((await askScan("quick",pcKey)).status,401);
+const scanClock = Date.now;
+let scanTime = scanClock();
+Date.now = () => scanTime;
+try {
+  const reply = (job,status,key=pcKey) => action("scan-response",
+    {asset:pc,id:job.id,kind:job.kind,action:status},key);
+  const cancel = job => action("scan-request",
+    {asset:pc,id:job.id,kind:job.kind,action:"cancelled"},first.session);
+  const nextScan = async () => {
+    scanTime+=61000;
+    await post(enabled,pcKey);
+    const res = await askScan("full");
+    assert.equal(res.status,200);
+    return res.json();
+  };
+  const pendingScan = await (await askScan()).json();
+  assert.equal(pendingScan.state,"pending");
+  assert.equal((await askScan()).status,409);
+  const inbox = await (await action("ingest",enabled,pcKey)).json();
+  assert.equal(inbox.scan.id,pendingScan.id);
+  assert.match(session.assetCard(await site(pc),scanTime),/Cancel request/);
+  assert.equal((await reply(pendingScan,"approved",keys[web])).status,404);
+  assert.equal((await reply(pendingScan,"completed")).status,409);
+  assert.equal((await cancel(pendingScan)).status,200);
+  assert.equal((await reply(pendingScan,"approved")).status,409);
+  const declined = await nextScan();
+  assert.equal((await reply(declined,"declined")).status,200);
+  assert.equal((await reply(declined,"approved")).status,409);
+  const expired = await nextScan();
+  scanTime+=300001;
+  assert.equal((await reply(expired,"approved")).status,409);
+  assert.equal((await site(pc)).scanRequest.state,"expired");
+  const full = await nextScan();
+  assert.equal((await reply({...full,kind:"quick"},"approved")).status,409);
+  assert.equal((await reply(full,"approved")).status,200);
+  assert.equal((await reply(full,"approved")).status,409);
+  assert.equal((await cancel(full)).status,409);
+  assert.equal(await post(enabled,pcKey),204);
+  assert.equal((await reply(full,"completed")).status,200);
+  assert.equal((await site(pc)).scanRequest.state,"completed");
+  const disabled = await nextScan();
+  assert.equal(await post(winReport,pcKey),204);
+  assert.equal((await reply(disabled,"approved")).status,409);
+  console.log("Passed scan consent, expiration, cancellation, ownership and replay prevention");
+} finally { Date.now=scanClock; }
+const webLog = {...beat,asset:other,source:"access",
+  traffic:{requests:601,script_signals:1,sql_signals:0,bursts:1}};
+assert.equal(await post(webLog,keys[other]),204);
+assert.match(session.assetCard(await site(other),now),/Distributed spikes/);
+assert.equal(await post({...webLog,traffic:{...webLog.traffic,uri:"private"}},keys[other]),400);
+assert.equal(await post({...beat,asset:other,source:"https",health:{status:"unreachable"}},keys[other]),204);
+assert.match(session.assetCard(await site(other),now),/Availability only/);
+const bytes = new TextEncoder().encode("test log");
+const blob = await session.sealLog(bytes,"test fixture only");
+assert.equal((await action("archive",{blob},first.session)).status,200);
+assert.equal((await action("download-archive",{},second.session)).status,404);
+const savedLog=await (await action("download-archive",{},first.session)).json();
+assert.deepEqual(new Uint8Array(await session.openLog(savedLog.blob,"test fixture only")),bytes);
+await assert.rejects(session.openLog(blob,"other fixture"));
+assert.equal((await action("erase-archive",{},first.session)).status,200);
+assert.equal((await action("download-archive",{},first.session)).status,404);
+console.log("Passed Windows, HTTPS, access logs and encrypted backup isolation");
 const rotated = await (await action("rotate",{asset:web,authorized:true},first.session)).json();
 assert.equal(await post(payload),401);
 assert.equal((await site(web)).report,null);

@@ -36,9 +36,97 @@ uses the existing SQLite repository and DetectionEngine in a private temporary d
 Events may contain sensitive process details. Secure the temporary volume and the host.
 Normal exit removes the temporary database. The account keeps daily summaries and the latest aggregate
 report, including asset label, source type, counts, timestamps, optional health and mail
-status. It never receives credentials for SMTP, source IPs or raw security logs.
+status. The automated feed excludes SMTP credentials, IP addresses and raw security logs.
 
-### Source contract
+### Connect a Windows PC
+
+Select **Connect Computer**, then **Windows Security + Defender**. Use an alias such
+as `omer-pc`. Download a fresh connector ZIP and extract it into a trusted folder.
+In a terminal in that folder use an existing Python 3.11+ environment with the
+requirements installed, or prepare one with the following commands.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe connect.py --computer omer-pc --windows --dry-run --once
+.\.venv\Scripts\python.exe connect.py --computer omer-pc --windows --hosted
+```
+
+Use the exact alias registered on the site. The first run checks access locally.
+Only the hosted command requests your pairing key. Leave the window open, or stop
+with Ctrl+C. The command shown on the site assumes the dependencies are available to
+your default Python. You can use the virtual environment executable instead.
+
+The connector reads **new** Windows Security events 4624/4625 (sign-ins),
+4688 (process creation), 5156/5157 (inbound allowed/blocked connections).
+Reading requires permission and the relevant audit policies. Command lines are
+only available when Windows logs them. It does not change audit policy.
+Local sign-ins without a remote IP share the loopback label. At most 500 recent
+records per cycle are read. Overflow marks coverage partial. A quiet feed cannot
+establish safety. Use --interval 15, 30 (default) or 60 seconds between cycles.
+
+Use a separate local terminal to run `py connect.py --defender review` to open
+Windows Security. The actions `--defender quick` and `--defender full` request
+Defender scans after local confirmation. Defender policy controls exclusions and
+quarantine. Review findings before using `--defender remediate`, which instructs
+Defender to act on **all** active threats after a second explicit local confirmation.
+Administrator rights may be required. Defender must be available on the host.
+Always check Windows Security for findings. The site cannot issue removal commands.
+
+#### Optional family scan requests
+
+Use a fresh connector download on each consenting person's Windows PC. Keep pairing
+keys separate. For an interactive desktop with Python and Tk, enable prompts locally
+by adding `--scan-requests` to the normal monitoring command, for example
+
+```powershell
+.\.venv\Scripts\python.exe connect.py --computer omer-pc --windows --hosted --scan-requests
+```
+
+In Live monitoring, the paired account can request a quick or full Defender scan
+after a current report. The person at the PC sees the requesting account, PC alias
+and scan type. Only approve if you recognize all three. The request expires after
+five minutes. The requester can cancel before approval. Closing the prompt declines.
+A cancelled prompt may remain visible until timeout, but the server will reject it.
+Local Defender policy can quarantine files. No automatic approval, remote shell,
+screen access, file browsing or remote removal is provided.
+
+The dashboard shows the latest request state. Completion requires a new Defender
+scan end time. Concurrent scans can affect attribution. Connectivity loss can leave
+the final state unconfirmed. Check the local Protection history for the actual result.
+Restart without the flag to disable future requests. Closing the connector cannot
+undo an already approved scan. Windows integration still needs on-device validation.
+
+Blocking is off by default. Only an administrator with console recovery access should
+use --auto-block-ip with one preapproved public address and --windows. After local
+confirmation the connector creates a persistent inbound Windows Firewall rule only
+if that address triggers a repeated sign-in failure or port scan alert. Shared IPs can
+cause collateral blocking. Never select trusted infrastructure or your management address.
+To undo, disable or remove the matching “CyberWatch inbound” entry in Windows Defender
+Firewall with Advanced Security. Closing the connector does not remove firewall rules.
+
+### Website sources without a custom exporter
+
+Use --website with --check-https and --hosted for public availability and TLS alone.
+Internal events require a separate data source. For one site's dedicated Apache or
+NGINX combined access log use --access-log --file access.log instead, optionally with
+--check-https. New request targets are inspected locally for basic SQL-like and script-like
+patterns. Only the first 8192 characters of the request target are examined. No request
+bodies, cookies or raw URLs are uploaded. Feed chronological records with standard English
+month abbreviations and the real client IP in the first field. A burst requires 600 requests
+from 30 distinct addresses within 60 seconds. This heuristic is not proof of a DDoS attack.
+Proxies, caching, low-volume attacks and normal busy periods can affect results.
+
+### Optional encrypted backup
+
+Live monitoring can back up a single user-selected log file up to 512 KiB per account.
+Only upload files you are authorized to store. The browser encrypts with AES-GCM and
+a separate passphrase derived using PBKDF2-SHA256 with a random salt. Keep this phrase
+outside the site. It cannot be recovered. The encrypted file stays until overwritten or
+deleted, independently of the 90-day summaries and asset removal. The connector does
+not automatically upload raw event records. Treat downloaded decrypted files as sensitive.
+
+### JSONL source contract
 
 Supply a dedicated, trusted UTF-8 log. The connector follows new complete lines from
 the end, approximately every 30 seconds. The exporter must write one JSON object per
@@ -46,7 +134,7 @@ line. Required fields are `asset` (exact lowercase label shown in the dashboard)
 `timestamp` (ISO 8601 with timezone, up to five minutes old or 30 seconds ahead),
 `source_ip` (IP literal) and `event_type`. Other fields are rejected except as below.
 Configure the exporter to map authentic audit events and exclude simulations.
-A plain access log, Windows Event Log or URL alone is insufficient.
+For direct sources, select the matching mode above.
 
 | Source | Accepted records |
 | --- | --- |
@@ -108,7 +196,7 @@ The practice history and the general aggregate relay do not enter this calculati
   all received HTTP responses. No checks are inferred during downtime.
 - SQLi, XSS and DDoS labels require upstream firewall classifications. Higher volumes
   alone do not establish a DDoS attack. Automatic asset discovery, traffic capture,
-  packet analysis and automatic blocking are unavailable.
+  packet capture and general-purpose traffic blocking are unavailable.
 
 ## General Python source
 
