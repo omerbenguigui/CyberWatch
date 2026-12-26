@@ -1,18 +1,30 @@
-# CyberWatch 3.0 | SOC investigation lab and mini-SIEM
+# CyberWatch 3.0
 
-[![CI](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-4e8cff)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-25d9e8)](https://fastapi.tiangolo.com/)
+**JavaScript · Python · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
 
-<a id="demo"></a>
+Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
 
-**[Open the live investigation lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)** · [Run locally](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Monitoring connector](connector/README.md)
+**[Open the live lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)** · [Try a case](#try-a-case) · [Local setup](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Connector](connector/README.md)
 
-Practice investigating a suspicious email, explain the evidence and record a decision.
-CyberWatch combines a browser-based training lab with a Python service that analyzes security
-events on your own machine. You can try the lab as a guest without installing anything.
+## Demo
 
-[![CyberWatch training dashboard with a completed exercise](docs/images/lab-overview.png)](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)
+Follow a phishing investigation from the first clue to a saved decision. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+
+[![Follow a phishing investigation from the first clue to a saved decision](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)
+
+## Try a case
+
+1. Choose **Advanced** and select **Run simulation → Phishing**.
+2. Review the evidence and answer three questions. Each answer has a short explanation.
+3. Set the status to **Investigating**, add a synthetic note and choose **Save investigation**.
+4. Open **History** to review your score or resume an unfinished run.
+
+The lab covers failed sign-ins, port scans, suspicious processes, phishing, privilege
+changes and bulk document access. Beginner mode includes hints. Intermediate removes
+the hints, and Advanced adds a third question. The three starter alerts are excluded
+from scores. Only completed runs count toward accuracy.
+
+![Advanced phishing scenario and investigation evidence](docs/images/lab-investigation.png)
 
 ## Live monitoring
 
@@ -29,20 +41,6 @@ reads new Windows Security events and reports Defender status. Optional
 [scan requests](connector/README.md#optional-family-scan-requests) require local
 approval for each quick or full scan and expire after five minutes. Review findings
 in Windows Security. Windows integration still needs verification on a real PC.
-
-## Try a case
-
-1. Choose **Advanced** and select **Run simulation → Phishing**.
-2. Review the evidence and answer three questions. Each answer has a short explanation.
-3. Set the status to **Investigating**, add a synthetic note and choose **Save investigation**.
-4. Open **History** to review your score or resume an unfinished run.
-
-The lab covers failed sign-ins, port scans, suspicious processes, phishing, privilege
-changes and bulk document access. Beginner mode includes hints. Intermediate removes
-the hints, and Advanced adds a third question. The three starter alerts are excluded
-from scores. Only completed runs count toward accuracy.
-
-![Advanced phishing scenario and investigation evidence](docs/images/lab-investigation.png)
 
 ## Run the training lab locally
 
@@ -100,6 +98,10 @@ checks sign-ins, port activity, process indicators and classified WAF blocks.
 Use `npm --prefix web test` to build the lab and test the scenarios, account sessions,
 saved progress and monitoring summaries. See the [Python setup](docs/local-api.md#local-python-setup)
 and [quality checks](docs/local-api.md#tests-and-quality-checks) for the local service and connector.
+
+## Screens and recordings
+
+[Training dashboard](docs/images/lab-overview.png) · [Local dashboard walkthrough](docs/demo/cyberwatch-walkthrough.mp4)
 
 ## Author
 
