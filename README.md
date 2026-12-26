@@ -8,9 +8,15 @@ Investigate a suspicious email in a browser lab, explain your reasoning and save
 
 ## Demo
 
-Follow a phishing investigation from the first clue to a saved decision. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 02:40](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
-[![Follow a phishing investigation from the first clue to a saved decision](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)
+Investigate six simulated cases, review the evidence and learn how to interpret a connector report. Monitoring screens use sample data. No Windows scan was run.
+
+[![CyberWatch tour highlights](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)
+
+00:00 Lab setup · 00:16 Detection rules · 00:56 Phishing · 01:20 Case history · 01:44 Asset monitoring · 02:08 Defender · 02:24 Backups · 02:32 Python API
+
+Download the MP4 for chapter navigation, original music and optional Hebrew subtitles in a compatible player. The animated preview is silent.
 
 ## Try a case
 
