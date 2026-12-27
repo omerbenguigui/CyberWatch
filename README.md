@@ -6,6 +6,10 @@
 
 Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
 
+**[Open the interactive SOC lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations)** · Trace a phishing alert from monitored events to detection rules and MITRE ATT&CK techniques. Choose evidence, write an analyst report and compare true positives with false positives.
+
+**The public dashboard simulates system data.** Run PulseLog locally for real CPU, RAM and disk measurements. Use **Export JSON** and **Open JSON** to save and review monitoring snapshots.
+
 [System monitoring](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#monitoring) · [PulseLog setup](PulseLog/) — Explore CPU, memory and storage graphs in a simulation or run the local lab on Linux or Windows. Count log levels across up to 16 files in parallel and export a snapshot.
 
 [Investigations](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations) · [Evidence notebook](web/worker/investigations/) — Review 43 synthetic events across ten cases. Select evidence, assess each case, compare your findings with the scenario and download a text report. Drafts expire on reload.
