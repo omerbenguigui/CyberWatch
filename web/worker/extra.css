@@ -245,3 +245,8 @@ summary:focus-visible {
 #log-backup .actions { flex-wrap: wrap; }
 #feed-mode { max-width: 100%; }
 #more code { display:block; background:#07111e; color:#9bf5f6; padding:10px; border-radius:8px; overflow-wrap:anywhere; }
+#casebook {display:grid; gap:14px; overflow-wrap:anywhere; line-height:1.5}
+#casebook label {background:var(--surface-2); border-radius:8px; padding:10px}
+#casebook select, #casebook textarea {display:block; width:100%; margin-top:6px}
+#casebook strong, #case-feedback {color:var(--cyan)}
+#casebook small {color:var(--muted)}

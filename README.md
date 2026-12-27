@@ -4,6 +4,8 @@
 
 Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
 
+[Investigations](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations) · [Evidence notebook](web/worker/investigations/) — Review 43 synthetic events across ten cases. Select evidence, assess each case, compare your findings with the scenario and download a text report. Drafts expire on reload.
+
 **[Open the live lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)** · [Try a case](#try-a-case) · [Local setup](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Connector](connector/README.md)
 
 ![SOC dashboard showing simulated events](docs/images/dashboard.png)

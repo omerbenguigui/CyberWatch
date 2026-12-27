@@ -10,12 +10,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 const get = (f) => read("worker/" + f, "utf8");
+const evidence = JSON.stringify(JSON.parse(get("investigations/evidence.json"))).replaceAll("<", "\\u003c");
+const investigationCode = get("cases.js").replace("/* EVIDENCE */ []", () => evidence);
 const html = get("template.html")
   .replace("/* EXTRA */", () => get("extra.css"))
   .replace("/* CODE */", () =>
     get("client.js").replace(
       "/* LAB */",
-      () => get("lab.js") + "\n" + get("profile.js"),
+      () => get("lab.js") + "\n" + get("profile.js") + "\n" + investigationCode,
     ),
   );
 const dir = mkdtempSync(join(tmpdir(), "cyberwatch-"));

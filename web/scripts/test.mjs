@@ -412,3 +412,12 @@ for (const level of ["guided", "standard", "advanced"]) {
 console.log(
   "Passed: accounts, session invalidation, concurrent saves, account isolation, monitoring, key revocation, all 18 training combinations",
 );
+
+nodes["#investigations"].onclick();
+for (let i = 0; i < 10; i++) {
+  nodes["#case-picker"].onchange({target:{value:i}});
+  assert.match(nodes["#more"].innerHTML, /data-pin=/);
+  nodes["#assessment"].onchange({target:{value:"Incident"}});
+  nodes["#compare"].onclick();
+  assert.match(nodes["#case-feedback"].textContent, /Detector: (True|False) (positive|negative)/);
+}
