@@ -1,5 +1,7 @@
 # CyberWatch 3.0
 
+[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#cyberwatch) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#cyberwatch) · [Video with captions](https://omer-benguigui.impressiveoak17.chatgpt.site/?tour=cyberwatch#cyberwatch) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+
 **JavaScript · Python · C++20 · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
 
 Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
