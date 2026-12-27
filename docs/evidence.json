@@ -1,0 +1,657 @@
+[
+  {
+    "case": 1,
+    "title": "Password guessing",
+    "incident": true,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:01:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:01:15Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:01:30Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:01:45Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:02:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": [
+          "CW-AUTH-001"
+        ]
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:02:15Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.1",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "TP"
+  },
+  {
+    "case": 2,
+    "title": "Shared workstation after password change",
+    "incident": false,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:02:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.2",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:02:20Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.2",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:02:40Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.2",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:03:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.2",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:03:20Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.2",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": [
+          "CW-AUTH-001"
+        ]
+      }
+    ],
+    "verdict": "FP"
+  },
+  {
+    "case": 3,
+    "title": "Routine retry",
+    "incident": false,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:03:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.3",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:03:20Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.3",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "TN"
+  },
+  {
+    "case": 4,
+    "title": "Policy violation below alert threshold",
+    "incident": true,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:04:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.4",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:04:20Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.4",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:04:40Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.4",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:00Z",
+          "event_type": "login_failed",
+          "source_ip": "192.0.2.4",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "FN"
+  },
+  {
+    "case": 5,
+    "title": "Unscheduled service discovery",
+    "incident": true,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:00Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8000,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:04Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8001,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:08Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8002,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:12Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8003,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:16Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8004,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:20Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8005,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:24Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8006,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:28Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8007,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:32Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8008,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:36Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8009,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": [
+          "CW-NET-001"
+        ]
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:40Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8010,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:05:44Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.5",
+          "destination_ip": null,
+          "destination_port": 8011,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "TP"
+  },
+  {
+    "case": 6,
+    "title": "Approved asset inventory",
+    "incident": false,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:00Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8000,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:04Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8001,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:08Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8002,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:12Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8003,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:16Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8004,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:20Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8005,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:24Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8006,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:28Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8007,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:32Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8008,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      },
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:06:36Z",
+          "event_type": "network_connection",
+          "source_ip": "192.0.2.6",
+          "destination_ip": null,
+          "destination_port": 8009,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": [
+          "CW-NET-001"
+        ]
+      }
+    ],
+    "verdict": "FP"
+  },
+  {
+    "case": 7,
+    "title": "Normal application",
+    "incident": false,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:07:00Z",
+          "event_type": "process_start",
+          "source_ip": "192.0.2.7",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "TN"
+  },
+  {
+    "case": 8,
+    "title": "Unapproved script",
+    "incident": true,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:08:00Z",
+          "event_type": "process_start",
+          "source_ip": "192.0.2.8",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {
+            "command_line": "-EncodedCommand"
+          }
+        },
+        "alerts": [
+          "CW-ENDPOINT-001"
+        ]
+      }
+    ],
+    "verdict": "TP"
+  },
+  {
+    "case": 9,
+    "title": "Confirmed web incident",
+    "incident": true,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:09:00Z",
+          "event_type": "firewall_block",
+          "source_ip": "192.0.2.9",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {
+            "waf": "xss"
+          }
+        },
+        "alerts": [
+          "CW-WEB-XSS"
+        ]
+      }
+    ],
+    "verdict": "TP"
+  },
+  {
+    "case": 10,
+    "title": "Unclassified firewall event",
+    "incident": false,
+    "events": [
+      {
+        "event": {
+          "timestamp": "2025-01-01T09:10:00Z",
+          "event_type": "firewall_block",
+          "source_ip": "192.0.2.10",
+          "destination_ip": null,
+          "destination_port": null,
+          "username": null,
+          "message": "",
+          "metadata": {}
+        },
+        "alerts": []
+      }
+    ],
+    "verdict": "TN"
+  }
+]

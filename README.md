@@ -6,9 +6,15 @@ Investigate a suspicious email in a browser lab, explain your reasoning and save
 
 **[Open the live lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)** · [Try a case](#try-a-case) · [Local setup](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Connector](connector/README.md)
 
+![SOC dashboard showing simulated events](docs/images/dashboard.png)
+
+**[Investigate ten cases](docs/investigations.md)** · [Rule catalogue](docs/investigations.md#detection-reference) · [Evidence JSON](docs/evidence.json) · [Release](https://github.com/omerbenguigui/CyberWatch/releases/latest)
+
+Replay 43 synthetic events in a disposable SQLite database with `python -m scripts.replay_lab`. One Linux run took 138 ms including writes and rule evaluation, excluding database setup. The ten scenarios include two false alarms and a missed case. Timing varies with storage and the small labelled sample does not estimate real-world accuracy.
+
 ## Demo
 
-**[Watch the full tour · 02:40](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 02:52](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
 Investigate six simulated cases, review the evidence and learn how to interpret a connector report. Monitoring screens use sample data. No Windows scan was run.
 

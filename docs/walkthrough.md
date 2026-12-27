@@ -81,3 +81,7 @@ The browser encrypts one authorized file up to 512 KiB before upload. Save the p
 ## 02:32 · Analyze events
 
 The separate FastAPI service groups events into alerts. Inspect the rule, save an analyst note and track resolution in SQLite.
+
+## 02:40 · Detection review
+
+Four of five incidents triggered alerts. Two benign cases also triggered. Check authorization before escalation.
