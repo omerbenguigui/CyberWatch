@@ -35,3 +35,13 @@ jobs:
         run: python -m build
       - name: Build Docker image
         run: docker build -t cyberwatch:ci .
+  pulse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: make -C PulseLog test
+      - run: test "$(PulseLog/count PulseLog/example.txt)" = '[[1,2,1,1]]'
+      - run: npm test --prefix web

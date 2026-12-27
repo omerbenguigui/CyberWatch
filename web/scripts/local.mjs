@@ -1,3 +1,4 @@
+import {pulse} from "./pulse.mjs";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -32,6 +33,7 @@ createServer(async (req, res) => {
       res.writeHead(400).end();
       return;
     }
+    if (req.url === "/api/local-pulse") return await pulse(req,res,base);
     const body = ["GET", "HEAD"].includes(req.method) ? undefined : req;
     const response = await app.fetch(
       new Request(base + req.url, {

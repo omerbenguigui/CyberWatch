@@ -1,0 +1,5 @@
+INFO session started
+WARN delayed response
+WARN retry
+ERROR failed request
+DEBUG recovered

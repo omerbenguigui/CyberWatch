@@ -1,8 +1,10 @@
 # CyberWatch 3.0
 
-**JavaScript · Python · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
+**JavaScript · Python · C++20 · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
 
 Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
+
+[System monitoring](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#monitoring) · [PulseLog setup](PulseLog/) — Explore CPU, memory and storage graphs in a simulation or run the local lab on Linux or Windows. Count log levels across up to 16 files in parallel and export a snapshot.
 
 [Investigations](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations) · [Evidence notebook](web/worker/investigations/) — Review 43 synthetic events across ten cases. Select evidence, assess each case, compare your findings with the scenario and download a text report. Drafts expire on reload.
 
@@ -16,9 +18,9 @@ Replay 43 synthetic events in a disposable SQLite database with `python -m scrip
 
 ## Demo
 
-**[Watch the full tour · 02:52](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 04:16](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
-Investigate six simulated cases, review the evidence and learn how to interpret a connector report. Monitoring screens use sample data. No Windows scan was run.
+Investigate six simulated cases, review the evidence and learn how to interpret a connector report. At 2:52, review a SOC case. At 3:40, compare simulated pressure with a local Linux sample and example logs. No Windows scan was run.
 
 [![CyberWatch tour highlights](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4)
 

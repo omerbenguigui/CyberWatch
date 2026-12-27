@@ -250,3 +250,16 @@ summary:focus-visible {
 #casebook select, #casebook textarea {display:block; width:100%; margin-top:6px}
 #casebook strong, #case-feedback {color:var(--cyan)}
 #casebook small {color:var(--muted)}
+#pulse {display:grid;gap:14px;line-height:1.45}
+#pulse a,#pulse strong {color:var(--cyan)}
+#pulse table {min-width:0;width:100%;font-size:clamp(11px,2vw,14px)}
+#pulse td,#pulse th {padding:7px 3px;text-align:center}
+#pulse .secondary-button {cursor:pointer}
+#metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#metrics section {background:#102638;padding:10px;border:1px solid #244960;border-radius:12px;color:#b7cbdb}
+#metrics b {display:block;font-size:clamp(18px,4vw,28px);color:white}
+#metrics svg {display:block;width:100%}
+#pulse p,#pulse h3 {margin:0}
+#pulse small {color:var(--muted);overflow-wrap:anywhere}
+.progress .panel-heading {flex-wrap:wrap;gap:12px}
+#casebook input[type=checkbox] {display:inline-block;width:auto;margin:0 6px 0 0;accent-color:#50e6ce}

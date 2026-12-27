@@ -85,3 +85,24 @@ The separate FastAPI service groups events into alerts. Inspect the rule, save a
 ## 02:40 · Detection review
 
 Four of five incidents triggered alerts. Two benign cases also triggered. Check authorization before escalation.
+
+**2:52 · Read the timeline**
+Start with the source address. Six failures in 75 seconds suggest guessing. Did anyone actually sign in?
+
+**3:04 · Select evidence**
+The fifth failure triggers CW-AUTH-001. Pin it and record what you still need to check before escalation.
+
+**3:16 · Test your decision**
+Compare your assessment with the scenario. Download a report with the selected records before leaving the page.
+
+**3:28 · Check context**
+The same alert follows a password change on a shared PC. Confirm the support ticket before closing this false alarm.
+
+**3:40 · Spot a spike**
+This simulation crosses the 85% CPU threshold. A busy processor alone cannot establish an incident.
+
+**3:52 · Measure locally**
+The local lab samples CPU, memory and disk. Here two workers read the same example file to demonstrate parallel counting.
+
+**4:04 · Review a snapshot**
+Export the recent samples and open the JSON offline. It includes counts and timestamps without log text or file paths.

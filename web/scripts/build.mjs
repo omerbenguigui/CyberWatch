@@ -17,7 +17,7 @@ const html = get("template.html")
   .replace("/* CODE */", () =>
     get("client.js").replace(
       "/* LAB */",
-      () => get("lab.js") + "\n" + get("profile.js") + "\n" + investigationCode,
+      () => get("lab.js") + "\n" + get("profile.js") + "\n" + investigationCode + get('pulse.js'),
     ),
   );
 const dir = mkdtempSync(join(tmpdir(), "cyberwatch-"));
@@ -40,7 +40,7 @@ try {
     "static/app.js",
   ])
     cpSync("../app/" + f, join(dir, "app", f));
-  const zip = execFileSync(
+  const zip = process.platform === "win32" ? execFileSync("python", ["-c", "import shutil,sys,pathlib,tempfile; d=tempfile.TemporaryDirectory(); p=shutil.make_archive(d.name+'/connector','zip','.');sys.stdout.buffer.write(pathlib.Path(p).read_bytes())"], {cwd:dir}).toString("base64") : execFileSync(
     "zip",
     [
       "-q",

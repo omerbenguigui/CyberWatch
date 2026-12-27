@@ -421,3 +421,7 @@ for (let i = 0; i < 10; i++) {
   nodes["#compare"].onclick();
   assert.match(nodes["#case-feedback"].textContent, /Detector: (True|False) (positive|negative)/);
 }
+nodes["#system-monitor"].onclick();
+assert.equal(nodes["#origin"].textContent,"Simulation");
+assert.match(nodes["#metrics"].innerHTML,/Disk/);
+assert.match(nodes["#pressure"].textContent,/High usage/);
