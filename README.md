@@ -1,6 +1,6 @@
 # CyberWatch 3.0
 
-[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#cyberwatch) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#cyberwatch) · [Full video · 4:16](https://omer-benguigui.impressiveoak17.chatgpt.site/cyberwatch.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#cyberwatch) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#cyberwatch) · [Full video · 4:16](https://omerbenguigui.github.io/portfolio/cyberwatch.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
 **JavaScript · Python · C++20 · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
 
@@ -24,11 +24,11 @@ Replay 43 synthetic events in a disposable SQLite database with `python -m scrip
 
 ## Demo
 
-**[Watch the full tour · 04:16](https://omer-benguigui.impressiveoak17.chatgpt.site/cyberwatch.html)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
+**[Watch the full tour · 04:16](https://omerbenguigui.github.io/portfolio/cyberwatch.html)** · [Transcript](docs/walkthrough.md) · [Hebrew subtitles](docs/walkthrough.he.srt) · [Still preview](docs/walkthrough.png)
 
 Investigate six simulated cases, review the evidence and learn how to interpret a connector report. At 2:52, review a SOC case. At 3:40, compare simulated pressure with a local Linux sample and example logs. No Windows scan was run.
 
-[![Full CyberWatch tour · 4:16](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CyberWatch.png?v=full256)](https://omer-benguigui.impressiveoak17.chatgpt.site/cyberwatch.html)
+[![Full CyberWatch tour · 4:16](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CyberWatch.png?v=full256)](https://omerbenguigui.github.io/portfolio/cyberwatch.html)
 
 00:00 Lab setup · 00:16 Detection rules · 00:56 Phishing · 01:20 Case history · 01:44 Asset monitoring · 02:08 Defender · 02:24 Backups · 02:32 Python API
 
