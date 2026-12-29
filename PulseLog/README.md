@@ -1,6 +1,6 @@
 # PulseLog in CyberWatch
 
-[System monitoring](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#monitoring) opens a simulation on the hosted site. Use the local lab to measure your own machine. No account is required. The monitor reads only the paths supplied at startup. The browser receives counts, timestamps and utilization percentages.
+[System monitoring](https://omerbenguigui.github.io/portfolio/lab/#monitoring) opens a simulation on the hosted site. Use the local lab to measure your own machine. No account is required. The monitor reads only the paths supplied at startup. The browser receives counts, timestamps and utilization percentages.
 
 ## Run from the CyberWatch repository root
 

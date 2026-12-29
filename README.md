@@ -1,4 +1,4 @@
-# CyberWatch 3.0
+# CyberWatch 3.1
 
 [Portfolio](https://omerbenguigui.github.io/portfolio/#cyberwatch) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#cyberwatch) · [Full video · 4:16](https://omerbenguigui.github.io/portfolio/cyberwatch.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
@@ -6,16 +6,17 @@
 
 Investigate a suspicious email in a browser lab, explain your reasoning and save a decision. A separate Python service analyzes security events from authorized sources.
 
-**[Open the interactive SOC lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations)** · Trace a phishing alert from monitored events to detection rules and MITRE ATT&CK techniques. Choose evidence, write an analyst report and compare true positives with false positives.
+**[Open the interactive SOC lab](https://omerbenguigui.github.io/portfolio/lab/#investigations)** · Trace a phishing alert from monitored events to detection rules and MITRE ATT&CK techniques. Choose evidence, write an analyst report and compare true positives with false positives.
 
 **The public dashboard simulates system data.** Run PulseLog locally for real CPU, RAM and disk measurements. Use **Export JSON** and **Open JSON** to save and review monitoring snapshots.
 
-[System monitoring](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#monitoring) · [PulseLog setup](PulseLog/) — Explore CPU, memory and storage graphs in a simulation or run the local lab on Linux or Windows. Count log levels across up to 16 files in parallel and export a snapshot.
+[System monitoring](https://omerbenguigui.github.io/portfolio/lab/#monitoring) · [PulseLog setup](PulseLog/) — Explore CPU, memory and storage graphs in a simulation or run the local lab on Linux or Windows. Count log levels across up to 16 files in parallel and export a snapshot.
 
-[Investigations](https://cyberwatch-omer.impressiveoak17.chatgpt.site/#investigations) · [Evidence notebook](web/worker/investigations/) — Review 43 synthetic events across ten cases. Select evidence, assess each case, compare your findings with the scenario and download a text report. Drafts expire on reload.
+[Investigations](https://omerbenguigui.github.io/portfolio/lab/#investigations) · [Evidence notebook](web/worker/investigations/) — Review 43 synthetic events across ten cases. Select evidence, assess each case, compare your findings with the scenario and download a text report. Drafts expire on reload.
 
-**[Open the live lab](https://cyberwatch-omer.impressiveoak17.chatgpt.site/)** · [Try a case](#try-a-case) · [Local setup](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Connector](connector/README.md)
+**[Open the live lab](https://omerbenguigui.github.io/portfolio/lab/)** · [Try a case](#try-a-case) · [Local setup](#run-the-training-lab-locally) · [Python API](docs/local-api.md#quick-start) · [Connector](connector/README.md)
 
+The practice lab saves progress in this browser. Export a backup before switching devices or sites. Hosted accounts use separate storage. Build the standalone lab with `cd web && node scripts/pages.mjs`.
 ![SOC dashboard showing simulated events](docs/images/dashboard.png)
 
 **[Investigate ten cases](docs/investigations.md)** · [Rule catalogue](docs/investigations.md#detection-reference) · [Evidence JSON](docs/evidence.json) · [Release](https://github.com/omerbenguigui/CyberWatch/releases/latest)
@@ -50,7 +51,7 @@ from scores. Only completed runs count toward accuracy.
 
 ## Live monitoring
 
-Sign in and open **Live monitoring** to [connect a website, computer or server](connector/README.md#asset-monitoring).
+Choose **Accounts & live monitoring** to open the hosted service. Sign in and open **Live monitoring** to [connect a website, computer or server](connector/README.md#asset-monitoring).
 The dashboard shows the source and last report for each asset. Compare daily activity
 over 7, 30 or 90 days and review guidance when activity rises above its usual range.
 The lab keeps practice data separate. Live metrics require an authorized connector feed.
@@ -58,7 +59,7 @@ The lab keeps practice data separate. Live metrics require an authorized connect
 ### Windows Security and Microsoft Defender
 
 Follow the [Windows setup guide](connector/README.md#connect-a-windows-pc) to check
-permissions locally before pairing. The [downloadable connector](https://cyberwatch-omer.impressiveoak17.chatgpt.site/connector.zip)
+permissions locally before pairing. The [connector](connector/)
 reads new Windows Security events and reports Defender status. Optional
 [scan requests](connector/README.md#optional-family-scan-requests) require local
 approval for each quick or full scan and expire after five minutes. Review findings

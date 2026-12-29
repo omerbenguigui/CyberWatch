@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberwatch-siem"
-version = "3.0.0"
+version = "3.1.0"
 description = "A lightweight security monitoring and alerting platform built with Python and FastAPI."
 readme = "README.md"
 requires-python = ">=3.11"
