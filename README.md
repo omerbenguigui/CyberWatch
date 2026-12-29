@@ -1,6 +1,6 @@
 # CyberWatch 3.1
 
-[Portfolio](https://omerbenguigui.github.io/portfolio/#cyberwatch) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#cyberwatch) · [Full video · 4:16](https://omerbenguigui.github.io/portfolio/cyberwatch.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#cyberwatch) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#cyberwatch) · [Full video · 4:16](https://omerbenguigui.github.io/portfolio/cyberwatch.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CyberWatch/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui/)
 
 **JavaScript · Python · C++20 · FastAPI · SQLite** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/omerbenguigui/CyberWatch/actions/workflows/ci.yml)
 
